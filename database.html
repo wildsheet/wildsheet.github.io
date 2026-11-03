@@ -197,7 +197,7 @@
     <!-- Main Workspace Content -->
     <main style="max-w: 1200px; margin: 0 auto; padding: 24px; box-sizing: border-box;">
         <section style="display: flex; flex-direction: column; gap: 32px;">
-            <header style="display: flex; flex-direction: column; gap: 8px;">
+            <header id="database-intro-header" style="display: flex; flex-direction: column; gap: 8px;">
                 <h2>Tissue Clearing Database</h2>
                 <p style="color: #cbd5e1; font-size: 16px; display: flex; flex-direction: column; gap: 0px; max-width: 44rem;">
                     A non-exhaustive, regularly-updated database of tissue clearing methods with filterable parameters and links to papers that use the technique, alongside a discussion space for users (GitHub login required).
@@ -513,6 +513,7 @@
             const sortControl = document.getElementById('results-sort-control');
             const sidebarHeadline = document.getElementById('sidebar-headline-title');
             const sidebarContainer = document.getElementById('sidebar-panel-container');
+            const introHeader = document.getElementById('database-intro-header');
 
             renderActiveFilters();
 
@@ -545,13 +546,22 @@
                 if (targetRecord) {
                     if (titleNode) titleNode.innerText = 'Info for Selected Method';
                     if (sortControl) sortControl.style.display = 'none';
+                    if (introHeader) introHeader.style.display = 'none';
                     if (sidebarContainer && document.getElementById('filters-sidebar-target')) {
                         filtersBackupHTML = sidebarContainer.innerHTML;
                         savedFilterState = getFilterState();
                     }
                     if (sidebarHeadline) sidebarHeadline.innerText = `💬 Community Discussion: ${targetRecord.method_name}`;
                     if (sidebarContainer) {
-                        sidebarContainer.innerHTML = '<div id="giscus-frame-container" style="min-height: 380px; width: 100%;"></div>';
+                        const discussionSubtitle = `
+                            <div style="color: #cbd5e1; font-size: 16px; display: flex; flex-direction: column; gap: 12px; max-width: 44rem; margin-bottom: 16px; padding: 0 2px; line-height: 1.6;">
+                                <div style="font-weight: bold; color: #cbd5e1;">A forum for sharing successes or issues with this clearing method.</div>
+                                <div>Especially relevant for any findings that are unlikely to be published but could prove useful to other users of the method. E.g. tissue type incompatibilities, amendments to timings/steps, specific chemical product codes etc.</div>
+                                <div>You can subscribe to receive updates for any existing discussions by visiting this link (<a href="https://github.com/wildsheet/wildsheet.github.io/discussions" target="_blank">GitHub Discussions</a>) and clicking subscribe (GitHub account required).</div>
+                                <div>At least one comment is required for a Discussion thread to be made.</div>
+                            </div>
+                        `;
+                        sidebarContainer.innerHTML = `${discussionSubtitle}<div id="giscus-frame-container" style="min-height: 380px; width: 100%;"></div>`;
                     }
                     container.innerHTML = `
                         <div style="margin-bottom: 24px; text-align: left;">
@@ -566,6 +576,7 @@
 
             if (titleNode) titleNode.innerText = `Search Results (${filtered.length})`;
             if (sortControl) sortControl.style.display = 'flex';
+            if (introHeader) introHeader.style.display = 'flex';
             if (sidebarHeadline) sidebarHeadline.innerText = 'Filters';
 
             if (sidebarContainer && !document.getElementById('filters-sidebar-target') && filtersBackupHTML) {
