@@ -232,6 +232,7 @@
                             <option value="year-desc">Year (newest)</option>
                             <option value="year-asc">Year (oldest)</option>
                             <option value="applications-desc">Applications (most)</option>
+                            <option value="popularity-desc">Popularity (highest)</option>
                         </select>
                     </label>
                     <div id="active-filters-container" class="active-filters" aria-live="polite"></div>
@@ -326,6 +327,9 @@
                 }
                 if (resultSort === 'applications-desc') {
                     return getApplicationPapers(right).length - getApplicationPapers(left).length;
+                }
+                if (resultSort === 'popularity-desc') {
+                    return getPopularityScore(right) - getPopularityScore(left);
                 }
                 const comparison = String(left.method_name || '').localeCompare(String(right.method_name || ''), undefined, { sensitivity: 'base' });
                 return resultSort === 'name-desc' ? -comparison : comparison;
@@ -653,6 +657,16 @@
             return text !== '' && text !== 'Unknown' && text !== 'N/A';
         }
 
+        function getPopularityScore(method) {
+            const explicit = Number(method.popularity_score ?? method.citation_popularity_score ?? method.original_research_citation_count ?? method.original_research_citations?.length ?? method.real_world_application_papers?.length ?? 0);
+            if (Number.isFinite(explicit) && explicit >= 0) {
+                const year = Number(String(method.year_invented || method.original_reference?.year || '0').match(/\d{4}/)?.[0] || 0);
+                const ageYears = Math.max(1, new Date().getFullYear() - year + 1);
+                return explicit / ageYears;
+            }
+            return 0;
+        }
+
         function getMethodPropertyRows(method, includeTissueCompatibility = false) {
             const rows = [
                 ['Chemical Class', method.chemical_class],
@@ -663,6 +677,7 @@
                 ['Fluorescent Protein Compatibility', method.fluorescent_protein_compatibility],
                 ['Live Sample Compatibility', method.live_sample_compatibility || 'Unknown'],
                 ['Equipment Complexity', method.equipment_complexity],
+                ['Popularity Score', `${getPopularityScore(method).toFixed(2)} / year`],
                 ['Primary Citation', primaryCitationHtml(method)]
             ].filter(([, value]) => isMeaningfulValue(value));
 
